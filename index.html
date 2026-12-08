@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boda Evelyn y Erick</title>
+<meta name="claude:search" content="Invitación de boda digital que se abre tocando un sobre con sello de lacre dorado y suena con música de piano de fondo. Muestra la tarjeta de invitación, una cuenta regresiva, la fecha, la hora, el lugar con botón para llegar en el mapa y el código de vestimenta. Estilo crema y dorado con rosas blancas, parecido a una invitación web o e-invite.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tierno, formal, elegante; poco color, mucho aire.
+   IDEA: un sobre de papel algodón cerrado con lacre que se abre y revela la tarjeta.
+   PICTURE: el sobre con sello E&E; después, la tarjeta de invitación misma.
+   COLOUR and TYPE: crema y dorado de la tarjeta; Great Vibes, Cinzel, Cormorant.
+   LAYOUT: una sola columna centrada, como una tarjeta en la mano. */
+:root{color-scheme:light dark;--bg:light-dark(#f6efe3,#1d1813);--card:light-dark(#fbf7ef,#2a231c);--ink:light-dark(#4a3826,#efe4d2);--soft:light-dark(#7d6a52,#c9b89c);--gold:light-dark(#a8823f,#d8b673);--line:light-dark(#e2d3b6,#4a3e30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Cormorant Garamond",Georgia,serif;overflow-x:clip}
+.script{font-family:"Great Vibes",cursive;font-weight:400;color:var(--gold);line-height:1.1}
+.caps{font-family:Cinzel,serif;letter-spacing:.12em;font-size:14px;text-transform:uppercase;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#cover{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,light-dark(#fffaf1,#2b241c),var(--bg) 70%);transition:opacity .9s ease,visibility .9s}
+#cover.gone{opacity:0;visibility:hidden}
+.cv-in{text-align:center;padding:24px;width:min(440px,100%)}
+.cv-in h1{margin:0 0 4px;font-size:clamp(44px,12vw,64px)}
+.cv-for{min-height:28px;margin:6px 0 18px;font-size:20px;font-style:italic;color:var(--soft)}
+.env{position:relative;width:min(320px,82vw);aspect-ratio:3/2;margin:0 auto 26px;perspective:900px}
+.env .back,.env .front{position:absolute;inset:0;border-radius:6px}
+.env .back{background:light-dark(#efe4d0,#3a3026);box-shadow:0 18px 40px -18px rgba(60,40,10,.45)}
+.env .front{background:linear-gradient(to top right,light-dark(#f4ead9,#3f342a) 50%,transparent 50%) left/50.2% 100% no-repeat,linear-gradient(to top left,light-dark(#f4ead9,#3f342a) 50%,transparent 50%) right/50.2% 100% no-repeat}
+.env .flap{position:absolute;left:0;right:0;top:0;height:62%;transform-origin:top;transition:transform .8s ease;z-index:2}
+.env .flap svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 3px rgba(60,40,10,.15))}
+.env.open .flap{transform:rotateX(180deg);z-index:0}
+.seal{position:absolute;left:50%;top:62%;width:70px;height:70px;margin:-35px 0 0 -35px;z-index:3;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(circle at 35% 30%,#d8b673,#a8823f 55%,#7d5e28);box-shadow:0 4px 10px rgba(60,40,10,.35),inset 0 0 0 4px rgba(255,240,200,.25);
+ font:500 22px Cinzel,serif;color:#fff6e2;text-shadow:0 1px 1px rgba(80,50,10,.5);transition:transform .5s ease,opacity .5s}
+.env.open .seal{transform:scale(.6);opacity:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 28px;border-radius:40px;border:1px solid var(--gold);background:var(--gold);color:#fffaf0;font:500 15px Cinzel,serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--gold)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.hint{margin-top:14px;font-size:15px;color:var(--soft)}
+</style>
+<div id="cover" role="dialog" aria-label="Abrir invitación">
+  <div class="cv-in">
+    <div class="caps">Nuestra Boda y Celebración</div>
+    <h1 class="script">Evelyn &amp; Erick</h1>
+    <div class="cv-for" id="cvFor"></div>
+    <div class="env" id="env" aria-hidden="true">
+      <div class="back"></div>
+      <div class="flap"><svg viewBox="0 0 300 120" preserveAspectRatio="none"><path d="M0 0H300L150 120Z" fill="light-dark(#eadcc3,#4a3e31)" style="fill:var(--line)"/></svg></div>
+      <div class="front"></div>
+      <div class="seal">E&amp;E</div>
+    </div>
+    <button class="btn" id="openBtn">Abrir invitación</button>
+    <div class="hint">Sube el volumen para escuchar la música</div>
+  </div>
+</div>
+
+<style>
+main{max-width:620px;margin:0 auto;padding:clamp(20px,5vw,48px) 16px 40px}
+.hero{margin:0;border-radius:6px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(60,40,10,.5),0 0 0 1px var(--line)}
+.hero img{display:block;width:100%;height:auto}
+.guest{text-align:center;margin:28px 0 0}
+.guest .script{font-size:clamp(34px,9vw,46px);margin:2px 0}
+.guest p{margin:4px 0;color:var(--soft)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s ease}
+.reveal.in{opacity:1;transform:none}
+</style>
+<main id="main" aria-hidden="true">
+  <figure class="hero reveal"><img src="invitacion.jpg" width="1200" height="1800" alt="Invitación a la boda de Evelyn Quintero y Erick Franco, sábado 19 de diciembre de 2026, 2:00 p.m., Eventos Angela"></figure>
+
+  <section class="guest reveal" id="guest" hidden>
+    <div class="caps">Esta invitación es para</div>
+    <div class="script" id="gName"></div>
+    <p id="gPases"></p>
+  </section>
+
+<style>
+.sec{text-align:center;margin-top:44px}
+.sec h2{font-size:clamp(38px,10vw,50px);margin:0 0 14px}
+.count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:440px;margin:0 auto}
+.count div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 4px 10px}
+.count b{display:block;font:500 clamp(28px,8vw,38px)/1 Cinzel,serif;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+.count span{font-size:14px;color:var(--soft)}
+.done{font-size:22px;font-style:italic}
+</style>
+  <section class="sec reveal" aria-label="Cuenta regresiva">
+    <h2 class="script">Faltan</h2>
+    <div class="count" id="count">
+      <div><b id="cd">–</b><span>días</span></div>
+      <div><b id="ch">–</b><span>horas</span></div>
+      <div><b id="cm">–</b><span>min</span></div>
+      <div><b id="cs">–</b><span>seg</span></div>
+    </div>
+  </section>
+
+<style>
+.info{display:grid;gap:14px;margin-top:8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 18px}
+.item .caps{font-size:13px;margin-bottom:6px}
+.item .big{font-size:24px;font-weight:600;line-height:1.25}
+.item p{margin:4px 0 0;color:var(--soft)}
+.item .btn{margin-top:14px}
+</style>
+  <section class="sec reveal" aria-label="Detalles">
+    <h2 class="script">Detalles</h2>
+    <div class="info">
+      <div class="item"><div class="caps">Fecha y hora</div><div class="big">Sábado 19 de diciembre de 2026</div><p>2:00 p.m.</p></div>
+      <div class="item"><div class="caps">Lugar</div><div class="big">Eventos Angela</div>
+        <p>Frente al Parque Central<br>Calle Jhon F Kennedy entre 22 de Noviembre y 1 de Mayo</p>
+        <a class="btn ghost" id="mapBtn" href="https://www.google.com/maps/search/?api=1&query=Eventos%20Angela%20Parque%20Central%20Calle%20Jhon%20F%20Kennedy" target="_blank" rel="noopener">Cómo llegar</a></div>
+      <div class="item"><div class="caps">Código de vestimenta</div><div class="big">Old Money</div><p>Elegancia clásica y sobria</p></div>
+      <div class="item"><div class="caps">Confirmación</div><div class="big">Por favor, confirma tu asistencia</div>
+        <p>Responde al mensaje con el que recibiste esta invitación.<br>Acceso exclusivo para invitados con asistencia confirmada.</p></div>
+    </div>
+  </section>
+
+<style>
+.end{text-align:center;margin:56px 0 20px}
+.end .script{font-size:clamp(42px,11vw,60px)}
+.end .caps{margin-top:8px}
+#music{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:10;width:52px;height:52px;border-radius:50%;border:1px solid var(--gold);background:var(--card);color:var(--gold);display:none;place-items:center;cursor:pointer;box-shadow:0 6px 18px -6px rgba(60,40,10,.4)}
+#music.show{display:grid}
+#music svg{width:24px;height:24px}
+#music.playing svg{animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+  <section class="end reveal">
+    <div class="script">Nuestro Sí para siempre</div>
+    <div class="caps">Evelyn &amp; Erick · 19.12.2026</div>
+  </section>
+</main>
+<button id="music" aria-label="Pausar música" title="Música">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>
+</button>
+
+<script>
+{
+/* ---------- nombre del invitado desde el enlace: ...#Familia-Perez-3 ---------- */
+const raw = decodeURIComponent((location.hash || '').slice(1)).trim();
+if (raw) {
+  const parts = raw.split(/[-_ ]+/).filter(Boolean);
+  let pases = null;
+  if (parts.length && /^\d{1,2}$/.test(parts[parts.length - 1])) pases = parseInt(parts.pop(), 10);
+  const small = new Set(['y', 'de', 'del', 'la', 'las', 'los', 'e']);
+  const name = parts.map((w, i) => (i && small.has(w.toLowerCase())) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+  if (name) {
+    document.getElementById('cvFor').textContent = 'Para: ' + name;
+    document.getElementById('gName').textContent = name;
+    document.getElementById('gPases').textContent = pases ? (pases === 1 ? 'Válida para 1 persona' : 'Válida para ' + pases + ' personas') : '';
+    document.getElementById('guest').hidden = false;
+  }
+}
+
+/* ---------- cuenta regresiva: 19 dic 2026, 2:00 p.m. hora de Ecuador (UTC-5) ---------- */
+const target = Date.UTC(2026, 11, 19, 19, 0, 0);
+const pad = n => String(n).padStart(2, '0');
+function tick() {
+  let s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+  if (s === 0) { document.getElementById('count').outerHTML = '<p class="done">¡Hoy es el gran día!</p>'; clearInterval(timer); return; }
+  const d = Math.floor(s / 86400); s %= 86400;
+  document.getElementById('cd').textContent = d;
+  document.getElementById('ch').textContent = pad(Math.floor(s / 3600));
+  document.getElementById('cm').textContent = pad(Math.floor(s % 3600 / 60));
+  document.getElementById('cs').textContent = pad(s % 60);
+}
+const timer = setInterval(tick, 1000); tick();
+
+/* ---------- música de piano generada (original) ---------- */
+let ctx = null, master = null, playing = false, nextT = 0, step = 0, loopId = null;
+const BPM = 66, EIGHTH = 60 / BPM / 2;
+const midi = n => 440 * Math.pow(2, (n - 69) / 12);
+// Fa - Do/Mi - Rem - Sib - Fa/La - Solm - Sib - Do   (arpegios suaves)
+const chords = [[53,60,65,69],[52,60,64,67],[50,57,62,65],[46,58,62,65],[45,60,65,69],[43,58,62,67],[46,58,62,65],[48,55,60,64]];
+const melody = [[77,0],[76,4],[74,8],[72,12],[74,0],[72,4],[69,8],[null],[70,0],[69,6],[67,10],[null],[65,0],[67,4],[69,8],[72,12]];
+function impulse(c) {
+  const len = c.sampleRate * 2.6, b = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+  return b;
+}
+function note(n, t, vel, dur) {
+  const f = midi(n), g = ctx.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.012); g.gain.exponentialRampToValueAtTime(vel * 0.35, t + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  [[1, 1], [2, 0.35], [3, 0.12], [4, 0.05]].forEach(([h, a]) => {
+    const o = ctx.createOscillator(), og = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = f * h; og.gain.value = a;
+    o.connect(og).connect(g); o.start(t); o.stop(t + dur + 0.05);
+  });
+  g.connect(master);
+}
+function schedule() {
+  while (nextT < ctx.currentTime + 0.4) {
+    const bar = Math.floor(step / 16) % chords.length, pos = step % 16, ch = chords[bar];
+    const pat = [0, 1, 2, 3, 2, 1, 2, 3];
+    if (pos % 2 === 0) note(ch[pat[(pos / 2) % 8]], nextT, pos === 0 ? 0.16 : 0.1, 2.4);
+    if (pos === 0) note(ch[0] - 12, nextT, 0.13, 3.5);
+    const m = melody[(Math.floor(step / 16) + Math.floor(step / 128)) % melody.length];
+    if (m[0] && (pos === m[1])) note(m[0], nextT, 0.12, 2.8);
+    nextT += EIGHTH; step++;
+  }
+}
+function startMusic() {
+  try {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain(); master.gain.value = 0;
+      const verb = ctx.createConvolver(); verb.buffer = impulse(ctx);
+      const wet = ctx.createGain(); wet.gain.value = 0.45;
+      master.connect(ctx.destination); master.connect(verb).connect(wet).connect(ctx.destination);
+      nextT = ctx.currentTime + 0.1;
+    }
+    ctx.resume();
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.linearRampToValueAtTime(0.8, ctx.currentTime + 2.5);
+    if (!loopId) loopId = setInterval(schedule, 120);
+    playing = true; setBtn();
+  } catch (e) { playing = false; setBtn(); }
+}
+function stopMusic() {
+  if (!ctx) return;
+  master.gain.cancelScheduledValues(ctx.currentTime);
+  master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
+  master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.6);
+  setTimeout(() => { if (!playing) { clearInterval(loopId); loopId = null; ctx.suspend(); } }, 700);
+  playing = false; setBtn();
+}
+const mBtn = document.getElementById('music');
+function setBtn() { mBtn.classList.toggle('playing', playing); mBtn.setAttribute('aria-label', playing ? 'Pausar música' : 'Reproducir música'); }
+mBtn.addEventListener('click', () => { if (playing) stopMusic(); else { if (ctx) nextT = Math.max(nextT, ctx.currentTime + 0.1); startMusic(); } });
+
+/* ---------- abrir el sobre ---------- */
+const main = document.getElementById('main');
+document.getElementById('openBtn').addEventListener('click', () => {
+  startMusic();
+  document.getElementById('env').classList.add('open');
+  setTimeout(() => {
+    document.getElementById('cover').classList.add('gone');
+    main.removeAttribute('aria-hidden');
+    mBtn.classList.add('show');
+    window.scrollTo(0, 0);
+  }, 900);
+});
+
+/* ---------- aparición suave al desplazarse ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+}
+</script>
+</body>
+</html>
