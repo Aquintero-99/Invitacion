@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enviar invitaciones</title>
+<meta name="claude:search" content="Herramienta para enviar invitaciones de boda por WhatsApp. Se pega una lista de invitados copiada desde Excel y aparece un botón por invitado que abre WhatsApp con su mensaje personalizado y su link ya escritos, marcando cuáles ya se enviaron. Estilo crema y dorado, parecido a una lista de envío o checklist de mensajes.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Great+Vibes&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: práctico y tranquilo, con un toque de la boda.
+   IDEA: una lista de pendientes de sobres por enviar, que se van tachando.
+   PICTURE: la propia lista de invitados con su botón de WhatsApp.
+   COLOUR and TYPE: crema y dorado de la invitación; Great Vibes solo en el título, Inter para trabajar.
+   LAYOUT: una columna: datos, lista pegada, invitados. */
+:root{color-scheme:light dark;--bg:light-dark(#f6efe3,#1d1813);--card:light-dark(#fffaf2,#2a231c);--ink:light-dark(#3f3021,#efe4d2);--soft:light-dark(#7d6a52,#bfae92);--gold:light-dark(#a8823f,#d8b673);--line:light-dark(#e4d6bb,#45392c);--wa:light-dark(#1f8a4c,#3cc277)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,40px) 16px 60px}
+h1{font:400 clamp(40px,9vw,54px)/1.05 "Great Vibes",cursive;color:var(--gold);margin:0}
+.sub{color:var(--soft);margin:6px 0 22px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.box h2{font:600 22px "Cormorant Garamond",serif;margin:0 0 10px}
+label{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
+input,textarea{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+textarea{min-height:150px;resize:vertical;font-size:15px}
+.grid3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,.7fr);gap:10px}
+@media(max-width:600px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.help{font-size:14px;color:var(--soft);margin:6px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+button{min-height:44px;padding:10px 18px;border-radius:24px;border:1px solid var(--gold);background:var(--gold);color:#fffaf0;font:600 15px Inter,sans-serif;cursor:pointer}
+button.ghost{background:transparent;color:var(--gold)}
+.sample{font-size:13px;color:var(--soft)}
+</style>
+<main>
+  <h1>Enviar invitaciones</h1>
+  <p class="sub">Evelyn &amp; Erick · 19 de diciembre de 2026</p>
+
+  <section class="box">
+    <h2>1. Datos del mensaje</h2>
+    <div class="grid3">
+      <div><label for="link">Link de la invitación</label><input id="link" value="https://aquintero-99.github.io/Invitacion/"></div>
+      <div><label for="firma">Firma</label><input id="firma" value="Evelyn & Erick"></div>
+      <div><label for="pais">Código de país</label><input id="pais" value="593" inputmode="numeric"></div>
+    </div>
+  </section>
+
+  <section class="box">
+    <h2>2. Pega tu lista</h2>
+    <label for="lista">En Excel selecciona las columnas Nombre, Trato, Pases y Teléfono (puede incluir el encabezado), copia y pega aquí</label>
+    <textarea id="lista" placeholder="Familia Pérez	Varios	3	099 123 4567&#10;Ana Torres	Uno	1	0987654321"></textarea>
+    <p class="help">Trato: «Uno» = una persona (tú) · «Varios» = pareja o familia (ustedes). Si lo dejas vacío se usa «Uno». La lista se guarda solo en este navegador.</p>
+    <div class="row">
+      <button id="gen">Preparar mensajes</button>
+      <button class="ghost" id="demo">Probar con un ejemplo</button>
+      <span class="sample" id="parseInfo"></span>
+    </div>
+  </section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:26px 0 12px}
+.bar b{font:600 24px "Cormorant Garamond",serif}
+.meter{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:0 0 16px}
+.meter i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.tog{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--soft)}
+.tog input{width:20px;height:20px;accent-color:var(--gold)}
+.g{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+.g.sent{opacity:.6}
+.g .n{font-weight:600;font-size:17px}
+.g .m{font-size:14px;color:var(--soft)}
+.g details{grid-column:1/-1;font-size:14px}
+.g summary{cursor:pointer;color:var(--gold);min-height:32px;display:flex;align-items:center}
+.g pre{white-space:pre-wrap;font:14px/1.5 Inter,sans-serif;background:var(--bg);border-radius:10px;padding:10px 12px;margin:6px 0 0}
+.wa{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:24px;background:var(--wa);color:#fff;text-decoration:none;font-weight:600;white-space:nowrap}
+.g.sent .wa{background:transparent;color:var(--wa);border:1px solid var(--wa)}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft);grid-column:1/-1}
+.chk input{width:18px;height:18px;accent-color:var(--gold)}
+.bad{color:#b4442c;font-size:14px}
+.empty{text-align:center;color:var(--soft);padding:24px}
+@media(max-width:520px){.g{grid-template-columns:minmax(0,1fr)}.wa{justify-content:center}}
+</style>
+  <div id="out" hidden>
+    <div class="bar"><b id="cnt"></b><label class="tog"><input type="checkbox" id="hide"> Ocultar enviados</label></div>
+    <div class="meter"><i id="met"></i></div>
+    <div id="list"></div>
+  </div>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = 'enviador-boda-ee';
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { store = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+store.sent = store.sent || {};
+['link', 'firma', 'pais', 'lista'].forEach(k => { if (store[k] != null) $(k).value = store[k]; $(k).addEventListener('input', () => { store[k] = $(k).value; save(); }); });
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function phone(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('0')) d = ($('pais').value.replace(/\D/g, '') || '593') + d.slice(1);
+  return d;
+}
+function slug(name) {
+  return name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, 'y').replace(/[^A-Za-z0-9 ]/g, '').trim().replace(/\s+/g, '-');
+}
+function parse(text) {
+  const rows = [];
+  text.split(/\r?\n/).forEach(line => {
+    if (!line.trim()) return;
+    let c = line.includes('\t') ? line.split('\t') : line.split(/[;,]/);
+    c = c.map(x => x.trim());
+    if (/^nombre/i.test(c[0])) return;
+    let [name, trato, pases, tel] = c;
+    // si faltan columnas: Nombre, Teléfono  /  Nombre, Pases, Teléfono
+    if (c.length === 2) { tel = c[1]; trato = ''; pases = ''; }
+    if (c.length === 3) { tel = c[2]; pases = c[1]; trato = ''; }
+    if (!name) return;
+    const varios = /^v/i.test(trato || '');
+    const p = parseInt(pases, 10);
+    rows.push({ name, varios, pases: p > 0 ? p : null, tel: phone(tel) });
+  });
+  return rows;
+}
+function message(g) {
+  const base = $('link').value.trim();
+  const url = base + '#' + slug(g.name) + (g.pases ? '-' + g.pases : '');
+  const v = g.varios;
+  return '¡Hola, ' + g.name + '! 🤍 Con mucha alegría ' + (v ? 'les' : 'te') + ' compartimos nuestra invitación de boda. Ábrela aquí (sube el volumen 🎶):\n'
+    + url + '\n\nPor favor, ' + (v ? 'confírmennos su' : 'confírmanos tu') + ' asistencia respondiendo este mensaje. '
+    + (v ? '¡Los esperamos!' : '¡Te esperamos!') + '\n' + $('firma').value.trim();
+}
+let guests = [];
+function render() {
+  const hide = $('hide').checked;
+  const total = guests.length, sent = guests.filter(g => store.sent[g.id]).length;
+  $('cnt').textContent = 'Enviadas ' + sent + ' de ' + total;
+  $('met').style.width = total ? (sent / total * 100) + '%' : '0';
+  const shown = guests.filter(g => !(hide && store.sent[g.id]));
+  $('list').innerHTML = shown.length ? shown.map(g => {
+    const msg = message(g), ok = !!store.sent[g.id];
+    const href = g.tel ? 'https://wa.me/' + g.tel + '?text=' + encodeURIComponent(msg) : '';
+    return '<div class="g' + (ok ? ' sent' : '') + '" data-id="' + esc(g.id) + '">'
+      + '<div><div class="n">' + esc(g.name) + '</div><div class="m">' + (g.pases ? esc(g.pases) + (g.pases === 1 ? ' pase' : ' pases') + ' · ' : '') + (g.tel ? '+' + esc(g.tel) : '<span class="bad">Sin teléfono</span>') + '</div></div>'
+      + (href ? '<a class="wa" href="' + esc(href) + '" target="_blank" rel="noopener" data-send="' + esc(g.id) + '">' + (ok ? 'Enviar otra vez' : 'Enviar por WhatsApp') + '</a>' : '<span></span>')
+      + '<label class="chk"><input type="checkbox" data-chk="' + esc(g.id) + '"' + (ok ? ' checked' : '') + '> Enviado</label>'
+      + '<details><summary>Ver mensaje</summary><pre>' + esc(msg) + '</pre></details></div>';
+  }).join('') : '<p class="empty">' + (total ? 'Todas las invitaciones visibles ya se enviaron. 🎉' : 'No encontré invitados en la lista.') + '</p>';
+}
+function generate() {
+  guests = parse($('lista').value).map((g, i) => ({ ...g, id: (g.tel || 'x') + '|' + g.name }));
+  $('parseInfo').textContent = guests.length ? guests.length + ' invitados listos' : 'Pega al menos una fila';
+  $('out').hidden = !guests.length;
+  render();
+  if (guests.length) $('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$('gen').addEventListener('click', generate);
+$('demo').addEventListener('click', () => { $('lista').value = 'Nombre\tTrato\tPases\tTeléfono\nFamilia Pérez\tVarios\t3\t099 123 4567\nAna Torres\tUno\t1\t0987654321'; store.lista = $('lista').value; save(); generate(); });
+$('hide').addEventListener('change', render);
+['link', 'firma', 'pais'].forEach(k => $(k).addEventListener('input', () => { if (guests.length) render(); }));
+$('list').addEventListener('click', e => {
+  const a = e.target.closest('[data-send]');
+  if (a) { store.sent[a.dataset.send] = Date.now(); save(); setTimeout(render, 300); }
+});
+$('list').addEventListener('change', e => {
+  const c = e.target.closest('[data-chk]');
+  if (c) { if (c.checked) store.sent[c.dataset.chk] = Date.now(); else delete store.sent[c.dataset.chk]; save(); render(); }
+});
+if ($('lista').value.trim()) generate();
+}
+</script>
+</body>
+</html>
