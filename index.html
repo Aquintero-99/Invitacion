@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boda Evelyn y Erick</title>
-<meta name="claude:search" content="Invitación de boda digital que se abre tocando un sobre con sello de lacre dorado y suena con música de piano de fondo. Muestra la tarjeta de invitación, una cuenta regresiva, la fecha, la hora, el lugar con botón para llegar en el mapa y el código de vestimenta. Estilo crema y dorado con rosas blancas, parecido a una invitación web o e-invite.">
+<meta name="claude:search" content="Invitación de boda digital que se abre tocando un sobre con sello de lacre dorado y suena con música de fondo. Muestra la tarjeta de invitación, una cuenta regresiva, la fecha, la hora, el lugar con botón para llegar en el mapa y el código de vestimenta. Estilo crema y dorado con rosas blancas, parecido a una invitación web o e-invite.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
@@ -115,7 +115,7 @@ main{max-width:620px;margin:0 auto;padding:clamp(20px,5vw,48px) 16px 40px}
       <div class="item"><div class="caps">Fecha y hora</div><div class="big">Sábado 19 de diciembre de 2026</div><p>2:00 p.m.</p></div>
       <div class="item"><div class="caps">Lugar</div><div class="big">Eventos Angela</div>
         <p>Frente al Parque Central<br>Calle Jhon F Kennedy entre 22 de Noviembre y 1 de Mayo</p>
-        <a class="btn ghost" id="mapBtn" href="https://www.google.com/maps/search/?api=1&query=Eventos%20Angela%20Parque%20Central%20Calle%20Jhon%20F%20Kennedy" target="_blank" rel="noopener">Cómo llegar</a></div>
+        <a class="btn ghost" id="mapBtn" href="https://maps.app.goo.gl/s5NMPJ3cTuhnYQ1C9" target="_blank" rel="noopener">Cómo llegar</a></div>
       <div class="item"><div class="caps">Código de vestimenta</div><div class="big">Old Money</div><p>Elegancia clásica y sobria</p></div>
       <div class="item"><div class="caps">Confirmación</div><div class="big">Por favor, confirma tu asistencia</div>
         <p>Responde al mensaje con el que recibiste esta invitación.<br>Acceso exclusivo para invitados con asistencia confirmada.</p></div>
@@ -206,10 +206,29 @@ function schedule() {
     nextT += EIGHTH; step++;
   }
 }
+/* Si existe "cancion.mp3" junto a esta página, suena esa canción; si no, el piano generado. */
+const song = new Audio('cancion.mp3'); song.loop = true; song.preload = 'auto';
+let mode = null; // 'file' | 'synth'
+function fadeSong(to, ms) {
+  const from = song.volume, t0 = performance.now();
+  const f = now => { const k = Math.min(1, (now - t0) / ms); song.volume = from + (to - from) * k; if (k < 1) requestAnimationFrame(f); else if (to === 0) song.pause(); };
+  requestAnimationFrame(f);
+}
+function startAny() {
+  if (mode === 'file') { song.play().then(() => { fadeSong(1, 1500); playing = true; setBtn(); }).catch(() => {}); return; }
+  if (mode === 'synth') { if (ctx) nextT = Math.max(nextT, ctx.currentTime + 0.1); startMusic(); return; }
+  try { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) {}
+  song.volume = 0;
+  song.play().then(() => { mode = 'file'; fadeSong(1, 2500); playing = true; setBtn(); })
+             .catch(() => { mode = 'synth'; startMusic(); });
+}
+function stopAny() {
+  if (mode === 'file') { fadeSong(0, 600); playing = false; setBtn(); } else stopMusic();
+}
 function startMusic() {
   try {
-    if (!ctx) {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!master) {
       master = ctx.createGain(); master.gain.value = 0;
       const verb = ctx.createConvolver(); verb.buffer = impulse(ctx);
       const wet = ctx.createGain(); wet.gain.value = 0.45;
@@ -233,12 +252,12 @@ function stopMusic() {
 }
 const mBtn = document.getElementById('music');
 function setBtn() { mBtn.classList.toggle('playing', playing); mBtn.setAttribute('aria-label', playing ? 'Pausar música' : 'Reproducir música'); }
-mBtn.addEventListener('click', () => { if (playing) stopMusic(); else { if (ctx) nextT = Math.max(nextT, ctx.currentTime + 0.1); startMusic(); } });
+mBtn.addEventListener('click', () => { if (playing) stopAny(); else startAny(); });
 
 /* ---------- abrir el sobre ---------- */
 const main = document.getElementById('main');
 document.getElementById('openBtn').addEventListener('click', () => {
-  startMusic();
+  startAny();
   document.getElementById('env').classList.add('open');
   setTimeout(() => {
     document.getElementById('cover').classList.add('gone');
